@@ -1,0 +1,29 @@
+.cinema{border-radius:18px;background:#101d35;color:#f3f8ff;overflow:hidden;margin:0 0 24px;line-height:1.65;box-shadow:0 8px 22px #13203c19}
+.cinema .filmbar,.filmcontrols,.slowbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.cinema .filmbar{padding:14px 18px;border-bottom:1px solid #314464;justify-content:space-between}
+.cinema .filmbar strong{color:#7eead2;font-size:15px}
+.cinema button,.cinema select,.slowbar button{font:inherit;background:#223658;border:1px solid #40587a;color:#fff;border-radius:9px;cursor:pointer;padding:6px 12px;max-width:100%}
+.cinema button:hover,.cinema select:hover,.slowbar button:hover{background:#365380}
+.cinema button:disabled{opacity:.45;cursor:default}
+.cinema button.mainfilm{background:#76efd2;color:#0b2730;font-weight:bold}
+.cinema svg{display:block;width:100%;max-width:690px;margin:auto;background:radial-gradient(ellipse,#1a3051,transparent 72%)}
+.cinema .subtitles{padding:0 20px 12px;max-width:780px;margin:auto}
+.cinema .subtitles b{font-size:1.12em;color:#ffd891}
+.cinema .subtitles p{color:#f2f6ff;margin:5px 0;line-height:1.82;font-size:17px}
+.cinema .filmcontrols{background:#172845;padding:12px 16px}
+.cinema input{accent-color:#76efd2;width:100%;cursor:pointer;margin:0}
+.cinema details{padding:10px 18px;color:#ffdb97}
+.cinema summary{cursor:pointer}
+.cinema details p{color:#f1f5ff}
+.cinema .filmnote{font-size:14px;color:#bfcee3;padding:0 16px;background:#172845}
+.slowbar{margin:10px 0 16px;color:var(--text);font-size:15px}
+.cinema .reveal{animation:revealScene .7s ease-out both;transform-box:fill-box;transform-origin:center}
+.cinema .fall{animation:fallIn .95s ease-out both}
+.cinema .rise{animation:riseUp 1.2s ease-out both}
+.cinema .traceLine{stroke-dasharray:1;animation:traceScene 1s ease-out both}
+@keyframes revealScene{from{opacity:.1;transform:scale(.72)}to{opacity:1;transform:scale(1)}}
+@keyframes fallIn{from{opacity:0;transform:translateY(-60px)}to{opacity:1;transform:none}}
+@keyframes riseUp{to{opacity:0;transform:translateY(-60px)}}
+@keyframes traceScene{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@media(max-width:550px){.lab-content .cinema{margin-inline:-9px}.cinema .filmbar,.cinema .filmcontrols,.cinema .subtitles{padding:10px}.cinema button,.cinema select{font-size:14px;padding:6px 9px}.cinema .subtitles p{font-size:16px}}
+@media(prefers-reduced-motion:reduce){.cinema *{animation:none!important}}
