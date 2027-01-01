@@ -1,0 +1,19 @@
+#tryCase{scroll-margin-top:100px;padding:18px;border:1px solid var(--border);border-top:3px solid var(--accent);border-radius:14px;background:var(--panel);overflow-wrap:anywhere}
+.mini-options,.mini-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
+.mini-options button,.mini-compare div,.mini-math{border:1px solid var(--border);border-radius:10px;padding:11px;background:var(--surface);color:var(--text);font-weight:600;overflow-wrap:anywhere}
+.mini-options button:hover{border-color:var(--accent)}
+.mini-options button.right{border:2px solid var(--green)}
+.mini-options button.miss{border:2px dashed var(--red)}
+.mini-help{color:var(--accent);background:transparent;font-size:15px;font-weight:600;padding:8px 12px 8px 0;text-align:left}
+.mini-help:hover{text-decoration:underline}
+.mini-result:not(:empty){border-top:1px solid var(--border);padding-top:14px}
+.mini-math{margin:10px 0;font-family:ui-monospace,monospace;line-height:1.7}
+.mini-compare{margin:0 0 12px;font-size:15px}
+.mini-compare small{display:block;color:var(--muted);font-weight:400}
+.mini-compare div:only-child{grid-column:1/-1}
+#tutorReason{position:static;min-width:0}
+@media(max-width:520px){.mini-compare,.mini-options{grid-template-columns:1fr}#tryCase{padding:13px}}
+#labGlossary details{border-top:1px solid var(--border);padding:10px 0;overflow-wrap:anywhere}
+#labGlossary summary{font-weight:650;color:var(--accent);cursor:pointer;padding:5px 0}
+#labGlossary ol{padding-inline-start:23px;line-height:1.85}
+#labGlossary li+li{margin-top:10px}
