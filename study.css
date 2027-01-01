@@ -1,0 +1,22 @@
+.study{margin:20px 0;line-height:1.8;scroll-margin-top:95px;overflow-wrap:anywhere}
+.study summary{cursor:pointer;font-weight:700;padding:12px 0}
+.study details+details{border-top:1px solid var(--border)}
+.study p,.study ol{margin:10px 0}
+.study ol{padding-inline-start:24px}
+.study button,.study input,.study select{font:inherit;padding:6px 12px;max-width:100%;border:1px solid var(--border);border-radius:9px;background:var(--panel);color:var(--text);margin:4px 5px 4px 0}
+.study button{cursor:pointer;text-align:left}
+.study button:hover,.study button:focus-visible{border-color:var(--accent)}
+.study button.primary,.study button[aria-pressed=true]{background:#364fb6;color:white}
+.study button:disabled{opacity:.52;cursor:default}
+.study .box{padding:14px;border-radius:12px;background:var(--panel);margin:12px 0;border:1px solid var(--border)}
+.study .math{white-space:pre-wrap;font:500 1rem/1.8 monospace;overflow-wrap:anywhere}
+.study .cells{display:flex;overflow:auto;padding:14px 0 28px}
+.cells span{min-width:31px;text-align:center;border:1px solid var(--border);font:600 18px/36px monospace}
+.cells span.active{position:relative;background:#354cb6;color:white}
+.cells .active:after{content:'▲';position:absolute;top:30px;left:8px;color:var(--accent)}
+.study .corrected{border-inline-start:4px solid #0a9674}
+.study .retry{border-inline-start:4px solid #df8540}
+.study .answerset{display:flex;flex-wrap:wrap}
+.study .clock{font:700 18px monospace;color:var(--accent);position:sticky;top:74px;background:var(--surface);padding:6px;z-index:2}
+.study .proof{border-left:3px solid var(--accent);padding-left:14px}
+.study svg{display:block;width:100%;max-width:480px;color:var(--text)}
