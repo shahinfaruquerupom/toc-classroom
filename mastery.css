@@ -1,0 +1,16 @@
+.mastery,.papers{margin:22px 0;scroll-margin-top:100px;overflow-wrap:anywhere}
+.mastery details,.papers details{border-top:1px solid var(--border);padding:0 3px}
+.mastery summary,.papers summary{padding:14px 0;cursor:pointer;font-weight:650;line-height:1.65}
+.mastery summary::marker,.papers summary::marker{color:var(--accent)}
+.mastery pre,.papers pre{padding:14px 16px;white-space:pre-wrap;font:500 16px/1.8 ui-monospace,monospace;overflow-wrap:anywhere;background:var(--panel);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:8px;margin:4px 0 12px}
+.mastery li,.papers li,.casecontent p,.papers p{line-height:1.9;margin:6px 0 15px}
+.mastery ol,.papers ol{padding-inline-start:24px}
+.mastery h3,.papers h3{font-size:17px;margin:16px 0 8px}
+.casekey{font-size:14px;color:var(--muted);margin:12px 0}
+.mastery .checkwork{border:0;color:var(--text)}
+.checkwork summary{color:var(--accent)}
+.papers .filters{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}
+.papers .filters button{border-radius:8px;border:1px solid var(--border);background:var(--panel);color:var(--text);padding:7px 13px}
+.papers .filters [aria-pressed=true]{background:var(--nav);color:white}
+.papers details[hidden]{display:none}
+.paperLink{display:inline-block;padding:12px 16px;background:var(--nav);border-radius:10px;color:white;text-decoration:none}.papers button{cursor:pointer}.papers .filters [aria-pressed=true],.paperLink{background:#243c77;color:#fff}
