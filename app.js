@@ -2,8 +2,8 @@
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=x=>String(x).replace(/[&<>"']/g,a=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[a]));
 const bn=n=>String(n).replace(/\d/g,c=>"০১২৩৪৫৬৭৮৯"[Number(c)]);
-const readStore=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}};
-const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const readStore=globalThis.tocAccount?.read??((key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}});
+const save=globalThis.tocAccount?.write??((k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}});
 let done=new Set(readStore("tocDone",[]).filter(i=>lessons[i])), theme=readStore("tocTheme","light"), index=-1, openGroups=new Set([0]), selectedAnswer=null, frames=[], step=0, timer=null, simData={}, inputValue="", choiceValue="", showingOverview=true;
 const groupIndices=c=>lessons.map((l,i)=>l.c===c?i:-1).filter(i=>i>=0);
 function progress(){const percent=Math.round(done.size/lessons.length*100);$("#percent").textContent=percent+"%";$("#bar").style.width=percent+"%";$("#progressText").textContent=bn(done.size)+" / "+bn(lessons.length)+" পাঠ সম্পন্ন";}

@@ -1,0 +1,17 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /tocStudents/{uid}/records/{key} {
+      function owner() {
+        return request.auth != null && request.auth.uid == uid
+          && request.auth.token.firebase.sign_in_provider == 'google.com';
+      }
+      allow get, list: if owner();
+      allow create, update: if owner()
+        && key.matches('(tocDone|tocLastLesson|tocReview2|tocStudio1|tocExam3|tocDesk1|tocMock1|note[0-9]{1,3})')
+        && request.resource.data.keys().hasOnly(['json'])
+        && request.resource.data.json is string
+        && request.resource.data.json.size() <= 400000;
+    }
+  }
+}

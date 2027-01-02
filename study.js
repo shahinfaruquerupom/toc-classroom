@@ -23,7 +23,7 @@ function roadmap(){
  fold(T('আট ধাপে পুরো পথ ও অধ্যায় পরীক্ষা','Eight stages and chapter tests'),stages.map(([a,b,bn,en],k)=>{
  const ids=range(a,b);return box('<b>'+(k+1)+' · '+T(bn,en)+'</b> · '+(a+1)+'–'+(b+1)+para(T('শেষ চেষ্টায় সঠিক ','Correct last time ')+ids.filter(i=>data[i]?.ok).length+'/'+ids.length)+go(ids.find(i=>!data[i]?.ok)??a)+button('test:'+k,T('অধ্যায় পরীক্ষা','Chapter test')))}).join(''))+
  fold(T('সময় ধরে মডেল টেস্ট','Timed mock exams'),para(T('দুই পরীক্ষাই বহুনির্বাচনী অনুশীলন। প্রতি প্রশ্নে ১। সময় শেষে জমা হবে। পাতা ছাড়লে চলমান পরীক্ষা বন্ধ হবে।','Both are practice MCQ tests, one point per question. Auto-submit at timeout. Leaving this page ends the attempt.'))+button('test:8','Midterm · 10 min')+button('test:9','Final · 15 min'))+
- '<div id="attempt"></div>'+para(T('এই ব্রাউজারে প্রতি পাঠের সর্বশেষ উত্তর রাখা হয়। পরীক্ষার পর ফল ও ভুলের কারণ নিচে দেখো।','The latest result per lesson is stored in this browser. Review answers and reasons below after submitting.')),'studyPlan');
+ '<div id="attempt"></div>'+para(T('প্রতি পাঠের সর্বশেষ উত্তর রাখা হয়। পরীক্ষার পর ফল ও ভুলের কারণ নিচে দেখো।','The latest result per lesson is stored in this browser. Review answers and reasons below after submitting.')),'studyPlan');
 }
 let examTimer;
 function test(k){
@@ -32,7 +32,7 @@ function test(k){
  if(root.querySelector('.clock'))return startClock(root);
  root.innerHTML='<h3>'+T('নিজেকে যাচাই','Knowledge check')+'</h3><span class="clock"></span>'+ids.map((i,j)=>{
  const l=lessons[i];return box('<b>'+(j+1)+'. '+esc(l.q)+'</b><div>'+l.answers.map((a,n)=>'<label style="display:block"><input type="radio" name="review'+i+'" value="'+n+'">'+esc(a)+'</label>').join('')+'</div>')}).join('')+button('submit',T('জমা দাও','Submit'),'class="primary"');
- root.dataset.ids=ids.join(',');root.dataset.end=Date.now()+60000*(k===8?10:k===9?15:ids.length*2);
+ root.dataset.kind=k===8?'mid':k===9?'final':'chapter';root.dataset.ids=ids.join(',');root.dataset.end=Date.now()+60000*(k===8?10:k===9?15:ids.length*2);
  root.scrollIntoView({block:'center'});startClock(root);
 }
 function startClock(root){
@@ -51,6 +51,7 @@ function grade(root){
  const l=lessons[i],pick=root.querySelector('input[name="review'+i+'"]:checked'),ok=!!pick&&+pick.value===l.correct;
  if(ok)count++;record(i,ok);
  return box((ok?'✓ ':'✗ ')+esc(l.q)+para(T('তোমার উত্তর — ','You chose — ')+(pick?l.answers[pick.value]:'—'))+para(T('সঠিক — ','Correct — ')+l.answers[l.correct])+para(l.why)+(ok?'':go(i)),ok?'corrected':'retry')}).join('');
+ window.tocAccount?.score(root.dataset.kind,count,ids.length);
  $('#studyPlan').outerHTML=roadmap();const r=$('#attempt');r.innerHTML='<h3>'+T('ফল ','Score ')+count+'/'+ids.length+'</h3>'+review;r.querySelector('h3').scrollIntoView({block:'center'});
 }
 const proofModes=['aⁿbⁿ','0ⁿ1³ⁿ','0²ⁿ1⁴ⁿ','aⁿbⁿcⁿ','aⁱbʲcᵏ · i < j < k'];

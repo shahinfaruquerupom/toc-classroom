@@ -3,7 +3,7 @@ const main=document.getElementById('mainContent'),en=()=>document.documentElemen
 const fmt=n=>Number(n).toLocaleString(en()?'en':'bn'),key='tocDesk1';
 const desk=()=>readStore(key,{notes:{},stars:{},days:{}});
 function store(data){
- try{localStorage.setItem(key,JSON.stringify(data));return true}catch{return false}
+ return save(key,data)
 }
 const today=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/86400000);
 const tool=(id,label)=>'<button type="button" data-desk="'+id+'">'+label+'</button>';
@@ -81,7 +81,7 @@ function question(i,n){
  const l=lessons[i];
  return '<fieldset><legend>'+fmt(n+1)+'. '+esc(l.q)+'</legend>'+l.answers.map((a,j)=>'<label><input type="radio" name="q'+n+'" value="'+j+'"> '+esc(a)+'</label>').join('')+'</fieldset>';
 }
-function test(ids,day){
+function test(ids,day,kind){
  const daily=day!==undefined,end=Date.now()+600000;
  sheet(daily?t('আজকের প্রশ্ন','Daily challenge'):t('মক টেস্ট','Mock exam'),'<form id="desk-test">'+(daily?'':'<b id="remaining">10:00</b>')+ids.map(question).join('')+'<button class="submit">'+t('উত্তর যাচাই','Check answers')+'</button></form>');
  const form=dialog.querySelector('form');
@@ -99,6 +99,7 @@ function test(ids,day){
  if(!(day in d.days)){d.days[day]=!!points;if(!store(d))note=t('সংরক্ষণ হয়নি।','Could not save.');else if(points)note='+5 XP'}
  main.querySelector('.desk-tools').innerHTML=header();
  }
+ if(!daily)window.tocAccount.score(kind,points,ids.length);
  sheet(fmt(points)+' / '+fmt(ids.length)+' '+note,review);
  }
  form.onsubmit=e=>{e.preventDefault();if(daily&&!form.querySelector(':checked')){form.querySelector('input').required=true;form.reportValidity();return}finish()};
@@ -110,10 +111,10 @@ document.addEventListener('click',e=>{
  if(action==='close'){clearInterval(clock);dialog.close()}
  if(action==='read'){dialog.close();loadLesson(+id)}
  if(action==='daily')test([today()%lessons.length],today());
- if(action==='mock')sheet(t('মক টেস্ট','Mock exam'),'<p>'+t('১০টি বহুনির্বাচনী প্রশ্ন। সময় ১০ মিনিট। সময় শেষ হলে ফল দেখাবে। বন্ধ করলে পরীক্ষা বাতিল হবে।','Ten multiple-choice questions in ten minutes. Results appear at timeout. Closing cancels the attempt.')+'</p>'+tool('mid','Midterm')+tool('final','Final'));
+ if(action==='mock')sheet(t('মক টেস্ট','Mock exam'),'<p>'+t('১০টি বহুনির্বাচনী প্রশ্ন। সময় ১০ মিনিট। সময় শেষ হলে ফল দেখাবে। বন্ধ করলে পরীক্ষা বাতিল হবে।','Ten multiple-choice questions in ten minutes. Results appear at timeout. Closing cancels the attempt.')+'</p>'+tool('mid','Midterm')+tool('final','Final')+'<h3>'+t('সাম্প্রতিক ফল','Recent scores')+'</h3>'+Object.values(readStore('tocMock1',{})).sort((a,b)=>b.at-a.at).slice(0,10).map(x=>'<p>'+esc(x.kind==='mid'?'Midterm':x.kind==='final'?'Final':t('অধ্যায়','Chapter'))+' · '+fmt(x.points)+' / '+fmt(x.total)+' · '+esc(new Date(x.at).toLocaleDateString(en()?'en':'bn'))+'</p>').join(''));
  if(action==='mid'||action==='final'){
  const pool=action==='mid'?[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,18,50,51,52,53,54,55,56,57]:[16,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,58,59,60,61,62,63,64,65,66,67,68,69];
- test(Array.from({length:10},()=>pool.splice(Math.floor(Math.random()*pool.length),1)[0]));
+ test(Array.from({length:10},()=>pool.splice(Math.floor(Math.random()*pool.length),1)[0]),undefined,action);
  }
  if(action==='xp')sheet(t('অর্জন','Achievements'),'<p>'+t('সম্পন্ন পাঠে ১০ XP। প্রতিদিনের প্রশ্নে প্রথম চেষ্টায় সঠিক উত্তরে ৫ XP। প্রতি ১০০ XP-তে নতুন লেভেল।','Earn 10 XP per completed lesson and 5 XP for a correct first daily attempt. Level up every 100 XP.')+'</p>'+[1,10,35,70].map(n=>'<article>'+(done.size>=n?'✓ ':'○ ')+fmt(n)+t(' পাঠ সম্পন্ন',' lessons completed')+'</article>').join(''));
  if(action==='saved'){
@@ -122,7 +123,7 @@ document.addEventListener('click',e=>{
  }
  if(action==='edit'){
  const i=index;
- sheet(t('আমার নোট','My notes'),'<b>'+esc(lessons[i].t)+'</b><label><input type="checkbox" '+(d.stars[i]?'checked':'')+'> '+t('বুকমার্ক রাখো','Bookmark this lesson')+'</label><textarea aria-label="Notes" rows="6" maxlength="8000">'+esc(d.notes[i]||'')+'</textarea><p role="status">'+t('শুধু এই ব্রাউজারে সেভ হবে।','Saved in this browser only.')+'</p>'+tool('save',t('সেভ করো','Save')));
+ sheet(t('আমার নোট','My notes'),'<b>'+esc(lessons[i].t)+'</b><label><input type="checkbox" '+(d.stars[i]?'checked':'')+'> '+t('বুকমার্ক রাখো','Bookmark this lesson')+'</label><textarea aria-label="Notes" rows="6" maxlength="8000">'+esc(d.notes[i]||'')+'</textarea><p role="status">'+(window.tocAccount.signedIn?t('নিজের অ্যাকাউন্টে সেভ হবে।','Saves to your account.'):t('শুধু এই ব্রাউজারে সেভ হবে।','Saved in this browser only.'))+'</p>'+tool('save',t('সেভ করো','Save')));
  dialog.querySelector('[data-desk=save]').onclick=()=>{d.notes[i]=dialog.querySelector('textarea').value.trim();d.stars[i]=dialog.querySelector('input').checked;if(store(d))dialog.close();else dialog.querySelector('p').textContent=t('সেভ হয়নি। ব্রাউজারের স্টোরেজ দেখো।','Could not save. Check browser storage.')};
  }
 });
