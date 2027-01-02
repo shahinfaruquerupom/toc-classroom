@@ -46,3 +46,6 @@ const proofChecks=[
 ['M প্রত্যাখ্যান করলে N-ও সরাসরি reject করলে কি চলবে?','May N immediately reject when M rejects?',0,'Reject করলে N থামবে। লক্ষ্য HALT-এ তখন হ্যাঁ, অথচ উৎসে না।','Rejecting would halt N, making a no instance become a yes instance.'],
 ['এক clause থেকে দুইটি vertex নিয়ে m পূর্ণ করা যাবে?','Can two vertices from one clause help fill the clique?',0,'একই clause-এর মধ্যে edge নেই। তাই clique-এ একটির বেশি নেওয়া যায় না।','No same-clause edge exists. A clique can include at most one of them.']
 ];
+proofs.forEach((p,i)=>p[1].unshift(proofStarts[i]));
+proofs.push(savitch);
+proofChecks.push(['দুই অর্ধ যাচাইয়ের পুরো স্মৃতি কি একসঙ্গে রাখতে হবে?','Must the full working memory of both halves be held simultaneously?',0,'প্রথম অর্ধের ফল রেখে কাজের জায়গা দ্বিতীয় অর্ধে ব্যবহার করো।','Save the first verdict and reuse the workspace for the second half.']);

@@ -635,7 +635,7 @@ function tutorReason(i,k,en){
  }
  if(type==="growth"){
   const n=f.n;
-  return tr("n="+n+" হলে linear cost="+n+", quadratic n×n="+(n*n)+", exponential 2×… (n বার)="+(2**n)+"। "+(prev?"আগের n="+prev.n+" থেকে input বাড়িয়েছি; exponential-এর growth factor 2^(নতুন n−পুরনো n)।":"একই input size-এ তিনটি growth function তুলনা করছি।")+" বারগুলোর scale logarithmic; ঠিক সংখ্যা পাশে দেখো।","For n="+n+", linear cost="+n+", quadratic n×n="+(n*n)+", exponential 2 raised to n="+(2**n)+". "+(prev?"Compared with n="+prev.n+", the exponential grows by a factor of 2^(new n−old n).":"Compare three growth functions at the same input size.")+" The bars are logarithmically scaled; read the exact numbers beside them.");
+  return tr("n="+n+" হলে linear cost="+n+", quadratic n×n="+(n*n)+", exponential 2×… (n বার)="+(2**n)+"। "+(prev?"আগের n="+prev.n+" থেকে input বাড়িয়েছি; exponential-এর growth factor 2^(নতুন n−পুরনো n)।":"একই input size-এ তিনটি growth function তুলনা করছি।")+" 2D-তে লগ স্কেল। 3D-তে উচ্চতা বর্তমান সর্বোচ্চ মানের অনুপাতে।","For n="+n+", linear cost="+n+", quadratic n×n="+(n*n)+", exponential 2 raised to n="+(2**n)+". "+(prev?"Compared with n="+prev.n+", the exponential grows by a factor of 2^(new n−old n).":"Compare three growth functions at the same input size.")+" 2D uses a logarithmic scale. 3D heights are relative to the current maximum.");
  }
  if(type==="ticket"){
   if(k===0)return tr("এখন total 0 টাকা, তাই initial q0। প্রতি denomination একটি input symbol; target ঠিক 25।","The total is zero taka, so start at q0. Each denomination is one input symbol and the target is exactly 25.");

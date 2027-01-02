@@ -27,3 +27,18 @@
 @keyframes ss-write{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
 @keyframes ss-draw{from{stroke-dashoffset:600}to{stroke-dashoffset:0}}
 }
+.ss .draft svg{display:block;background:#102c37;border-radius:16px;max-width:620px;width:100%;margin:10px auto}
+.ss .draft text{font:600 19px system-ui;fill:white;text-anchor:middle}
+.ss .draft g{cursor:pointer}
+.ss .draft [role=status]{font-weight:bold}
+.ss .pad{margin-top:14px;border:1px solid var(--border);border-radius:12px;padding:12px}
+.ss .pad summary{cursor:pointer;font-weight:600}
+.ss .pad canvas{display:block;touch-action:none;width:100%;height:auto;background:repeating-linear-gradient(white 0 27px,#e2e9f2 27px 28px);cursor:crosshair;border-radius:8px}
+.ss .ss-board button{color:var(--text)}
+.ss .ss-box p{color:var(--text)}
+.ss .ss-before p{margin:0 0 8px}
+.ss .ss-ctrl{position:sticky;bottom:0;background:var(--surface);padding:6px 0;z-index:2}
+.ss fieldset{min-width:0;margin:15px 0;border-radius:12px;border:1px solid var(--border)}
+.ss legend{max-width:98%;line-height:1.65;font-weight:600}
+.ss fieldset label{display:block;padding:5px;cursor:pointer}
+.ss fieldset input[type=radio]{accent-color:#147667}

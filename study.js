@@ -193,13 +193,13 @@ const drills=`
 function drawForm(){
  return '<div id="drawLab">'+para(T('লক্ষ্য — জোড় সংখ্যক 1। E শুরু। প্রতিটি তীরের গন্তব্য বেছে নাও, তারপর কোন বৃত্ত গ্রহণ করবে ঠিক করো।','Goal — even number of ones. Start at E. Choose destinations, then select accepting states.'))+
  ['E','O'].map((q,j)=>'<div>'+[0,1].map(a=>'<label>'+q+' —'+a+'→ <select>'+opts(['E','O'],j)+'</select></label>').join('')+'<label><input type="checkbox">'+q+' ∈ F</label></div>').join('')+
- '<div id="diagram"></div>'+button('verify',T('সব শব্দের জন্য যাচাই','Verify for all words'))+'<div id="witness"></div></div>';
+ '<div id="drawPreview"></div>'+button('verify',T('সব শব্দের জন্য যাচাই','Verify for all words'))+'<div id="witness"></div></div>';
 }
 function graph(check){
  const root=$('#drawLab'),dest=[...root.querySelectorAll('select')].map(e=>+e.value),accept=[...root.querySelectorAll('input')].map(e=>e.checked);
  const paths=['M118 74 C5 -10 205 -10 142 74','M160 91 Q240 40 320 91','M320 120 Q240 170 160 120','M338 74 C275 -10 475 -10 362 74'];
  const spots=[[85,23],[240,56],[240,166],[395,23]];
- $('#diagram').innerHTML='<svg viewBox="0 0 480 190" role="img" aria-label="DFA"><defs><marker id="headD" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="currentColor"/></marker></defs><path d="M25 105H95" stroke="currentColor" marker-end="url(#headD)"/>'+[130,350].map((x,i)=>'<circle cx="'+x+'" cy="105" r="34" stroke="currentColor" fill="none"/>'+(accept[i]?'<circle cx="'+x+'" cy="105" r="29" stroke="currentColor" fill="none"/>':'')+'<text x="'+x+'" y="112" text-anchor="middle" fill="currentColor">'+('EO'[i])+'</text>').join('')+
+ $('#drawPreview').innerHTML='<svg viewBox="0 0 480 190" role="img" aria-label="DFA"><defs><marker id="headD" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="currentColor"/></marker></defs><path d="M25 105H95" stroke="currentColor" marker-end="url(#headD)"/>'+[130,350].map((x,i)=>'<circle cx="'+x+'" cy="105" r="34" stroke="currentColor" fill="none"/>'+(accept[i]?'<circle cx="'+x+'" cy="105" r="29" stroke="currentColor" fill="none"/>':'')+'<text x="'+x+'" y="112" text-anchor="middle" fill="currentColor">'+('EO'[i])+'</text>').join('')+
  paths.map((path,i)=>{let chars=[0,1].filter(c=>dest[2*Math.floor(i/2)+c]===i%2);return chars.length?'<path d="'+path+'" stroke="currentColor" fill="none" marker-end="url(#headD)"/><text x="'+spots[i][0]+'" y="'+spots[i][1]+'" fill="currentColor" text-anchor="middle">'+chars.join(',')+'</text>':''}).join('')+'</svg>';
  $('#witness').textContent=check?T('সঠিক। প্রতিটি পৌঁছানো জোড়ায় ফল এক। 0-তে অবস্থা থাকে, 1-এ পাল্টায়।','Correct. All reachable pairs agree. Zero preserves parity and one toggles it.'):'';
  if(!check)return;
