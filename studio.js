@@ -69,7 +69,7 @@ function sequence(){
 }
 const tabs=()=>T([null,'শূন্য থেকে ধাপে ধাপে শিখি','আঁকা শিখি','প্রমাণ ল্যাব','১০টি প্রশ্ন','আমার পথ','সূত্র বুঝি','নিজে DFA আঁকি','দক্ষতা পরীক্ষা'],[null,'Step by Step from Scratch','Draw along','Proof lab','10 problems','My path','Read the formula','Build a DFA','Mastery test']);
 function shell(i,home=false){
- return '<section class="ss panel" id="studio" data-topic="'+i+'"><h2>'+T('নিজে শেখার ক্লাস','Self-study classroom')+'</h2><div class="ss-tabs">'+tabs().map((s,k)=>s?btn('open:'+(k===1?0:k),s):'').join('')+'</div><div class="ss-body">'+(home?path(i):'<p>'+T('“শূন্য থেকে ধাপে ধাপে শিখি” খুললে প্রথম ৮ ধাপে ভিত্তি তৈরি হবে। তারপর শুরু হবে এই পাঠের ব্যাখ্যা ও উদাহরণ।','Open “Step by Step from Scratch” for eight foundation steps followed by this lesson and its examples.')+'</p>')+'</div><details class="pad"><summary>'+T('খসড়া বোর্ডে নিজে লেখো','Open scratch whiteboard')+'</summary></details></section>'
+ return '<section class="ss panel" id="studio" data-topic="'+i+'"><h2>'+T('নিজে শেখার ক্লাস','Self-study classroom')+'</h2><div class="ss-tabs">'+tabs().map((s,k)=>s?btn('open:'+(k===1?0:k),s):'').join('')+'</div><div class="ss-body">'+(home?path(i):'<p>'+T('“শূন্য থেকে ধাপে ধাপে শিখি” খুললে ভিত্তির ৮টি ধাপের ঠিক নিচেই এই পাঠের ব্যাখ্যা ও উদাহরণ পাবে।','Open “Step by Step from Scratch” to read the lesson and examples directly below the eight foundation steps.')+'</p>')+'</div><details class="pad"><summary>'+T('খসড়া বোর্ডে নিজে লেখো','Open scratch whiteboard')+'</summary></details></section>'
 }
 function open(k,arg){
  stopBoard();pos=k===1?zeroRows.length:0;
@@ -84,8 +84,16 @@ function open(k,arg){
  seq=sequence();
  const menu=k===2?drawings:k===3?proofs:null;
  current.innerHTML=(menu?'<p>'+ (k===2?T('এই পাঠের ধাপ অথবা তালিকা থেকে আলাদা চিত্র বেছে নাও।','Follow this lesson or choose a separate diagram.'):(lessonProof[idx]===undefined?T('অন্যান্য পাঠের প্রমাণ সংগ্রহ','Proofs from other lessons'):T('প্রমাণ সংগ্রহ','Proof library')))+'</p><select aria-label="'+tabs()[k]+'">'+(k===2?'<option value="-1" '+(sel===-1?'selected':'')+'>'+esc(lessons[idx].t)+' · '+T('ধাপচিত্র','Flow')+'</option>':'')+menu.map(([s],i)=>'<option value="'+i+'" '+(i===sel?'selected':'')+'>'+esc(s)+'</option>').join('')+'</select>':'')+
- (k===1?'<div class="ss-ctrl">'+btn('jump',T('মূল পাঠে যাই →','Skip to lesson →'))+'</div>':'')+
  '<div class="ss-board"></div><div class="ss-ctrl">'+btn('prev','← '+T('আগে','Back'))+btn('next',T('পরের ধাপ','Next step')+' →','ss-main')+btn('play',T('▶ চালাও','▶ Play'))+btn('voice','▷ English voice')+'<select class="speech-rate" aria-label="English voice speed"><option value=".75">0.75×</option><option selected value=".9">0.9×</option><option value="1">1×</option><option value="1.15">1.15×</option></select>'+btn('reset','↺ '+T('শুরু','Restart'))+'</div><div class="ss-status" role="status"></div>';
+ if(k===1){
+  const board=current.querySelector('.ss-board');
+  board.classList.add('ss-reading');
+  current.append(board);
+  board.innerHTML=seq.map(([title,bn,en],i)=>
+   (i===0||i===zeroRows.length?'<h3>'+(i===0?T('ভিত্তি','Foundations'):T('মূল পাঠ','Lesson'))+'</h3>':'')+
+   '<div class="ss-reading-step"><strong>'+esc(title)+'</strong><p>'+esc(T(bn,en))+'</p></div>'
+  ).join('');
+ }
  if(menu)current.querySelector('select')?.addEventListener('change',e=>open(k,+e.target.value));
  if(k===2){
   if(typeof stopPlay==='function')stopPlay();
@@ -97,10 +105,13 @@ function open(k,arg){
 function frame(){
  const row=seq[pos],board=current.querySelector('.ss-board');
  board.classList.toggle('ss-drawing',tab===2);
- const inBasics=tab===1&&pos<zeroRows.length;
- if(tab===1)current.querySelector('[data-ss=jump]').textContent=inBasics?T('মূল পাঠে যাই →','Skip to lesson →'):T('← ভিত্তিতে ফিরি','← Review basics');
- board.innerHTML='<small>'+(tab===1?(inBasics?T('ভিত্তি','Basics'):esc(lessons[idx].t)):tabs()[tab])+' · '+(pos+1)+' / '+seq.length+'</small>'+(tab===2?'<progress max="'+(seq.length-1)+'" value="'+pos+'"></progress>'+svg(sel,pos)+(pos&&sel!==-1?'<div class="ss-cue">'+esc(seq[0][1+Number(lang())])+'</div>':''):'')+
- seq.slice(tab===2?pos:Math.max(tab===1&&!inBasics?zeroRows.length:0,pos-2),pos+1).map((r,k,arr)=>'<div class="'+(k===arr.length-1?'ss-line':'ss-before')+'"><strong>'+esc(r[0])+'</strong><p>'+esc(r[1+Number(lang())])+'</p></div>').join('');
+ if(tab===1){
+  const steps=board.querySelectorAll('.ss-reading-step');
+  steps.forEach((step,i)=>step.classList.toggle('ss-active',i===pos));
+  if(pos||auto||board.dataset.started)steps[pos].scrollIntoView({block:'center'});
+  board.dataset.started='1';
+ }else board.innerHTML='<small>'+tabs()[tab]+' · '+(pos+1)+' / '+seq.length+'</small>'+(tab===2?'<progress max="'+(seq.length-1)+'" value="'+pos+'"></progress>'+svg(sel,pos)+(pos&&sel!==-1?'<div class="ss-cue">'+esc(seq[0][1+Number(lang())])+'</div>':''):'')+
+ seq.slice(tab===2?pos:Math.max(0,pos-2),pos+1).map((r,k,arr)=>'<div class="'+(k===arr.length-1?'ss-line':'ss-before')+'"><strong>'+esc(r[0])+'</strong><p>'+esc(r[1+Number(lang())])+'</p></div>').join('');
  if(tab===3&&pos===seq.length-1)board.insertAdjacentHTML('beforeend','<div class="ss-box" style="color:var(--text)">'+esc(proofChecks[sel][+lang()])+'<div>'+btn('proof:1',T('হ্যাঁ','Yes'))+btn('proof:0',T('না','No'))+'</div><div role="status"></div></div>');
  current.querySelector('[data-ss=prev]').disabled=!pos;
  current.querySelector('[data-ss=next]').disabled=pos===seq.length-1;
@@ -162,7 +173,7 @@ function grade(answer){
  (self&&show?btn('self:1',T('আমার উত্তর মিলেছে','My answer matches'))+btn('self:0',T('আরও চর্চা চাই','Review again')):'')+(!show&&!h[key].ok?btn('q:'+sel,T('আবার করো','Retry'))+btn('open:1',T('ব্যাখ্যায় ফিরি','Review the method')):'')+'</div>'
 }
 function go(i,k,j){
- loadLesson(i);root=document.getElementById('studio');idx=i;current=root.querySelector('.ss-body');open(k,j);root.scrollIntoView({block:'start'})
+ loadLesson(i);root=document.getElementById('studio');idx=i;current=root.querySelector('.ss-body');open(k,j);if(k!==1)root.scrollIntoView({block:'start'})
 }
 document.addEventListener('toggle',e=>{if(e.target.matches?.('#studio .pad')&&e.target.open&&!e.target.querySelector('canvas'))attachPad(e.target,lang())},true);
 document.addEventListener('click',e=>{
@@ -170,7 +181,6 @@ document.addEventListener('click',e=>{
  if(!b){if(auto&&e.target.closest('button')){stopBoard();if(root?.isConnected)frame()}return}
  const was=auto;stopBoard();root=b.closest('#studio');idx=Number(root.dataset.topic);current=root.querySelector('.ss-body');
  const [a,x,y]=b.dataset.ss.split(':');let n=+x;
- if(a==='jump'){pos=pos<zeroRows.length?zeroRows.length:0;return frame()}
  if(a==='exam'){markTest();return}
  if(a==='lesson'){go(n,1);return}
  if(a==='proof'){

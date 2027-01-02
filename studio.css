@@ -54,3 +54,11 @@
 @keyframes ss-circle{from{stroke-dashoffset:140;fill:transparent}to{stroke-dashoffset:0}}
 @keyframes ss-label{from{opacity:0}to{opacity:1}}
 }
+
+.ss-reading h3{margin:1.4em 0 .6em;color:#87ebdc;font-size:1.3em}
+.ss-reading h3:first-child{margin-top:0}
+.ss-reading-step{padding:12px;border-left:3px solid transparent;border-bottom:1px solid #ffffff21}
+.ss-reading-step.ss-active{background:#7af3db14;border-left-color:#7af3db}
+.ss-reading-step p{margin-bottom:0}
+.ss-body:has(>.ss-reading)>.ss-ctrl{position:sticky;top:76px;bottom:auto;background:var(--surface);z-index:2;padding:4px 0}
+@media(max-height:550px){.ss-body:has(>.ss-reading)>.ss-ctrl{position:static}}
