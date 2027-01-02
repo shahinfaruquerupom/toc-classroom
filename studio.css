@@ -1,0 +1,29 @@
+#studio{margin:18px 0;scroll-margin-top:84px;overflow-wrap:anywhere;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:clamp(14px,3vw,25px);box-shadow:var(--shadow)}
+#studio h2{font-size:21px;margin:0 0 12px}
+.ss button,.ss select,.ss textarea,.ss input{font:inherit;font-size:15px;background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:8px 12px;margin:3px;max-width:100%;text-align:left;white-space:normal;overflow-wrap:anywhere}
+.ss button{cursor:pointer;font-weight:600}
+.ss button:disabled{opacity:.5}
+.ss button:hover,.ss button:focus-visible{border-color:#18ad93}
+.ss select{margin:6px 0 14px}
+.ss textarea{display:block;width:98%;min-height:100px}
+.ss button.ss-main,.ss button[aria-pressed=true]{background:#106759;color:white;border-color:#106759}
+.ss-body{margin-top:14px;line-height:1.8}
+.ss-body p{margin:7px 0 12px}
+.ss-path,.ss-box{border-left:4px solid #14ae90;background:var(--panel);border-radius:10px;padding:15px;margin:12px 0}
+.ss-board{border-radius:15px;padding:18px;background-color:#102c37;background-image:linear-gradient(#ffffff09 1px,transparent 1px),linear-gradient(90deg,#ffffff09 1px,transparent 1px);background-size:24px 24px;color:#f2fffa}
+.ss-board small{color:#87ebdc;font-weight:700}
+.ss-board strong{color:#ffda8a;font-size:18px}
+.ss-board p{color:#edfafa}
+.ss-board svg{display:block;width:100%;max-width:610px;margin:auto}
+.ss-board svg text{font:600 15px system-ui;fill:white;stroke:none;text-anchor:middle}
+.ss-before{opacity:.76;border-bottom:1px solid #ffffff29;font-size:14px}
+.ss-ctrl,.ss-picker,.ss-tabs{display:flex;flex-wrap:wrap;align-items:center}
+.ss-ctrl{margin-top:12px}
+.ss-picker{margin-bottom:12px}
+.ss-line{padding-top:12px}
+@media(prefers-reduced-motion:no-preference){
+.ss-line{animation:ss-write .62s ease-out}
+.ss-board .ss-ink:last-of-type{stroke-dasharray:600;animation:ss-draw 1s ease-out}
+@keyframes ss-write{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes ss-draw{from{stroke-dashoffset:600}to{stroke-dashoffset:0}}
+}

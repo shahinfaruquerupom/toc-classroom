@@ -37,7 +37,7 @@
    const nextUrl=new URL(location.href);nextUrl.searchParams.set("lang",next);location.replace(nextUrl.href);
  }));
  function load(src){return new Promise((resolve,reject)=>{const s=document.createElement("script");s.src=src;s.onload=resolve;s.onerror=reject;document.body.append(s)})}
- load(en?"app-en.js":"app.js").then(()=>load(en?"exam-labs-en.js":"exam-labs.js")).then(()=>{
+ load(en?"app-en.js?v=studio":"app.js?v=studio").then(()=>load(en?"exam-labs-en.js":"exam-labs.js")).then(()=>{
     installTutor(en); installSpace(en);
     ready=true;
     let state=null;try{state=JSON.parse(sessionStorage.getItem("tocLanguageRestore")||"null");sessionStorage.removeItem("tocLanguageRestore")}catch{}
