@@ -1,0 +1,14 @@
+.orbit{min-width:0;width:100%}
+.orbit-tools{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:10px;font-size:14px}
+.orbit-tools strong{margin-right:5px}
+.orbit-tools span{margin-left:auto}
+.orbit-tools button{background:var(--panel);color:var(--text);padding:6px 10px;border:1px solid var(--border);border-radius:9px;font-weight:650;min-width:33px;cursor:pointer}
+.orbit-tools button[aria-pressed=true]{background:#136762;color:white;border-color:#136762}
+.orbit-scene{background:radial-gradient(ellipse at top,#203e63,#091729 85%);color:#f4f9ff;border-radius:15px;overflow:hidden;text-align:center}
+.orbit-top{padding:14px 12px 0;font:600 14px/1.6 system-ui;white-space:pre-wrap;overflow-wrap:anywhere}
+.orbit-top div{letter-spacing:3px;color:#6bf3dc}
+.orbit-top b{color:#ffc166}
+.orbit-scene canvas{display:block;width:100%;height:clamp(245px,32vw,332px);touch-action:none;cursor:grab}
+.orbit-scene canvas:active{cursor:grabbing}
+.orbit-help{font-size:13px;color:#c0d3ef;padding:8px}
+.orbit-note{background:#172d49;padding:12px;font-size:15px;line-height:1.6;overflow-wrap:anywhere}
