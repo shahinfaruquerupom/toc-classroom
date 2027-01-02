@@ -219,24 +219,58 @@ add([55],'DFA · MRT ৳25',k=>{
 20 + 10 = 30|এবার আগের ২০ থেকে অন্য পথ নাও। ১০ দিলে বেশি হয়ে যায়। যেহেতু টাকা ফেরানোর তীর নেই, আর যেকোনো নোটেই ফাঁদে থাকতে হবে।|Return to twenty for the other branch. Ten overshoots. With no refunds every later note stays in the trap.
 শুরুতেই ২৫ দিলে?|What if the first note is 25?|সরাসরি ২৫-এর বৃত্তে। এরপর আর নোট দিলে ফাঁদ।|Go straight to 25. Any further note enters the trap.`);
 
-let which=0,scene=0,clock=0,playing='',speed=1,voice=false,spoken=null;
+// Each cue marks a quiet boundary in the corresponding recorded lesson.
+const cues=[[0, 7.78, 14.81, 21.78, 30], [0, 5.81, 11.72, 17.79, 23.85, 30], [0, 6.77, 14.76, 22.74, 30], [0, 7.77, 14.76, 21.8, 30], [0, 6.78, 13.72, 19.81, 25.79, 34], [0, 5.8, 12.8, 18.79, 24.76, 32], [0, 5.74, 11.8, 17.83, 23.78, 30], [0, 5.8, 11.58, 17.77, 23.81, 30], [0, 6.8, 12.72, 18.82, 25.8, 31.81, 38], [0, 5.83, 12.77, 18.77, 24.76, 30.72, 36.78, 42.82, 48.78, 56], [0, 8.75, 16.79, 23.76, 31], [0, 7.82, 14.78, 23], [0, 5.78, 11.76, 17.77, 23.76, 31], [0, 6.8, 13.8, 21.85, 30], [0, 5.76, 11.77, 17.74, 23.79, 30.93, 37], [0, 5.86, 11.82, 17.78, 23.84, 31]];
+let recorded=false;
+const track=typeof Audio!=='undefined'?new Audio():null;
+let generation=0,position=0;
+function haltTrack(){
+ generation++;
+ if(!track)return;
+ track.onended=track.ontimeupdate=track.onerror=track.onplaying=track.onwaiting=null;
+ track.pause();
+}
+function playTrack(){
+ const id=++generation,bounds=cues[which],file='bn-'+(which+1)+'.mp3';
+ if(track.getAttribute('src')!==file || track.error){track.src=file;track.load()}
+ if(position<bounds[scene]||position>=bounds[scene+1])position=bounds[scene];
+ track.currentTime=position;track.playbackRate=speed;track.muted=!voice;
+ const note=el('voiceNote');
+ note.textContent='অডিও লোড হচ্ছে…';
+ const status=()=>{note.textContent=voice?'🔊 বাংলা ব্যাখ্যা · কৃত্রিম শিক্ষক-কণ্ঠ':'🔇 শব্দ বন্ধ'};
+ const fail=()=>{if(generation!==id)return;stop();note.textContent='অডিও চালু হয়নি। আবার প্লে চাপো অথবা তীর দিয়ে দৃশ্য দেখো।'};
+ track.onplaying=status;
+ track.onwaiting=()=>{note.textContent='অডিও লোড হচ্ছে…'};
+ track.onerror=fail;
+ track.ontimeupdate=()=>{
+ if(generation!==id||track.seeking)return;
+ position=track.currentTime;
+ let wanted=0;
+ while(wanted+2<bounds.length&&position>=bounds[wanted+1])wanted++;
+ if(scene!==wanted){scene=wanted;show(true)}
+ };
+ track.onended=()=>{if(generation!==id)return;position=0;stop();note.textContent='ক্লাস শেষ। আবার শুনতে প্লে চাপো।'};
+ track.play().catch(fail);
+}
+
+let which=0,scene=0,clock=0,playing='',speed=1,voice=recorded,spoken=null;
 const el=id=>document.getElementById(id);
 const synth=typeof window!=='undefined'?window.speechSynthesis:null;
 function btn(key,label,cls=''){return '<button type="button" data-film="'+key+'" class="'+cls+'">'+esc(label)+'</button>'}
 function labels(){
  if(!el('filmScreen'))return;
- el('moviePlay').textContent=playing==='film'?t('Ⅱ বিরতি','Ⅱ Pause'):t('▶ ক্লাস দেখো','▶ Play class');
+ el('moviePlay').textContent=playing==='film'?t('Ⅱ বিরতি','Ⅱ Pause'):t('▶ ক্লাস চালাও','▶ Play class');
  el('slowPlay').textContent=playing==='lab'?t('Ⅱ বিরতি','Ⅱ Pause'):t('▶ আমার উদাহরণ ধীরে চালাও','▶ Explain my example slowly');
- el('movieVoice').textContent=voice?t('কণ্ঠ বন্ধ করো','Mute'):t('শুনে পড়ো','Read aloud');
+ el('movieVoice').textContent=voice?t('🔊 শব্দ বন্ধ করো','Mute'):t('🔇 শব্দ চালু করো','Read aloud');
  el('movieVoice').setAttribute('aria-pressed',String(voice));
 }
 function stop(){
- playing='';clearTimeout(clock);
+ if(recorded&&playing==='film'&&!track.ended&&!track.seeking)position=track.currentTime;haltTrack();playing='';clearTimeout(clock);
  if(spoken){spoken.onend=null;spoken.onerror=null;synth.cancel();spoken=null}
  labels();
 }
 function speak(msg,after){
- if(!voice||!synth)return false;
+ if(recorded||!voice||!synth)return false;
  const v=synth.getVoices().find(x=>x.lang.toLowerCase().startsWith(t('bn','en')));
  if(!v){
  el('voiceNote').textContent=t('এই ব্রাউজারে বাংলা কণ্ঠ পাওয়া যায়নি। নিচে বাংলায় প্রতিটি দৃশ্যের ব্যাখ্যা আছে।','No English voice found in this browser. Follow the captions below.');
@@ -253,7 +287,7 @@ function schedule(msg,after){
  const useSpeech=speak(msg,after);
  clock=setTimeout(()=>{if(spoken){spoken.onend=spoken.onerror=null;synth.cancel();spoken=null}after()},useSpeech?wait*3+6000:wait);
 }
-function show(){
+function show(fromAudio=false){
  const {draw,lines,quiz,name}=films[which],line=lines[scene],caption=t(line[1],line[2]);
  el('filmScreen').innerHTML='<svg role="img" aria-label="'+esc(name+' · '+line[0])+'" viewBox="0 0 540 290"><defs><marker id="filmArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#b8cde5"/></marker></defs>'+draw(scene)+'</svg><div class="subtitles" aria-live="polite"><b>'+esc(line[0])+'</b><p>'+esc(caption)+'</p></div>';
  el('movieCount').textContent=(scene+1)+' / '+lines.length;
@@ -261,6 +295,7 @@ function show(){
  el('moviePrev').disabled=!scene;el('movieNext').disabled=scene===lines.length-1;
  el('filmCheck').innerHTML='<details><summary>'+esc(t(quiz[0],quiz[1]))+'</summary><p>'+esc(t(quiz[2],quiz[3]))+'</p></details>';
  labels();
+ if(recorded){if(playing==='film'&&!fromAudio)playTrack();return}
  if(playing==='film')schedule(caption,()=>{if(scene+1>=lines.length)stop();else{scene++;show()}});
  else if(voice)speak(caption);
 }
@@ -275,13 +310,19 @@ function setup(){
  const host=el('lessonLab').querySelector('.lab-content');
  host.insertAdjacentHTML('afterbegin','<section class="cinema"><div class="filmbar"><strong>'+t('অ্যানিমেটেড ক্লাস · সম্পর্কিত ধারণা','Animated class · Related concept')+'</strong><select id="filmSelect" aria-label="'+t('ক্লাস বেছে নাও','Choose a class')+'">'+films.map((f,i)=>'<option value="'+i+'" '+(i===which?'selected':'')+'>'+(i+1)+' · '+esc(f.name)+'</option>').join('')+'</select></div><div id="filmScreen"></div><div class="filmcontrols"><input type="range" min="0" id="filmRange" aria-label="'+t('দৃশ্য','Scene')+'"><span id="movieCount"></span><button id="moviePrev" data-film="prev" aria-label="'+t('আগের দৃশ্য','Previous scene')+'">◀</button><button id="moviePlay" class="mainfilm" data-film="play"></button><button id="movieNext" data-film="next" aria-label="'+t('পরের দৃশ্য','Next scene')+'">▶</button>'+btn('again',t('শুরু থেকে','Restart'))+'<select id="movieSpeed" aria-label="'+t('গতি','Speed')+'">'+[.75,1,1.25,1.5,2].map(n=>'<option value="'+n+'" '+(speed===n?'selected':'')+'>'+n+'×</option>').join('')+'</select><button id="movieVoice" data-film="voice"></button></div><div class="filmnote" role="status" id="voiceNote"></div><div id="filmCheck"></div></section>');
  el('visual').closest('.lab-stage').insertAdjacentHTML('beforebegin','<div class="slowbar"><button id="slowPlay" data-film="slow"></button><span>'+t('নিচের ল্যাবে বর্তমান ধাপ থেকে কারণসহ দেখো।','Follow the lab below with reasons, starting at the current step.')+'</span></div>');
- if(!synth)el('movieVoice').hidden=true;
+ recorded=!!track&&document.documentElement.lang==='bn';if(recorded&&track.getAttribute('src')===null)voice=true;if(!synth&&!recorded)el('movieVoice').hidden=true;position=0;if(recorded)el('voiceNote').textContent='প্লে চাপলে বাংলায় ব্যাখ্যা শুনবে। নিচের আলাদা ল্যাবে ধাপগুলো লেখায় দেখানো হয়।';
  show();
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  const k=b.dataset.film;
  if(!k){if(playing||spoken)stop();return}
+ if(recorded&&k==='voice'){
+ voice=!voice;track.muted=!voice;labels();
+ el('voiceNote').textContent=voice?'🔊 বাংলা ব্যাখ্যা · কৃত্রিম শিক্ষক-কণ্ঠ':'🔇 শব্দ বন্ধ';
+ if(voice&&!playing){if(timer){stopPlay();renderFrame()}playing='film';show()}
+ return;
+ }
  const last=playing;stop();if(timer){stopPlay();renderFrame()}
  if(k==='slow'){
  if(last==='lab')return;
@@ -289,23 +330,24 @@ document.addEventListener('click',e=>{
  playing='lab';el('slowPlay').scrollIntoView({block:'center'});slow();return;
  }
  if(k==='play'){
- if(last==='film')return;
- if(scene===films[which].lines.length-1)scene=0;
+ if(last==='film'){if(recorded)el('voiceNote').textContent='বিরতি · এখান থেকেই আবার চালাও';return;}
+ if(scene===films[which].lines.length-1&&(!recorded||!position)){scene=0;position=0}
  playing='film';
  }
  if(k==='next')scene++;
  if(k==='prev')scene--;
  if(k==='again')scene=0;
+ if(recorded&&['next','prev','again'].includes(k)){position=cues[which][scene];playing='film'}
  if(k==='voice'){voice=!voice;playing=last;if(last==='lab'){slow();return}}
  show();
 },true);
 document.addEventListener('input',e=>{
- if(e.target.id==='filmRange'){stop();if(timer){stopPlay();renderFrame()}scene=Number(e.target.value);show()}
+ if(e.target.id==='filmRange'){stop();if(timer){stopPlay();renderFrame()}scene=Number(e.target.value);if(recorded){position=cues[which][scene];el('voiceNote').textContent='এখান থেকে শুনতে প্লে চাপো।'}show()}
  if(e.target.id==='simInput')stop();
 });
 document.addEventListener('change',e=>{
- if(e.target.id==='filmSelect'){stop();if(timer){stopPlay();renderFrame()}which=Number(e.target.value);scene=0;show()}
- if(e.target.id==='movieSpeed'){const last=playing;stop();speed=Number(e.target.value);playing=last;if(last==='lab')slow();else show()}
+ if(e.target.id==='filmSelect'){stop();if(timer){stopPlay();renderFrame()}which=Number(e.target.value);scene=0;position=0;if(recorded)el('voiceNote').textContent='বাংলা ব্যাখ্যা শুনতে প্লে চাপো।';show()}
+ if(e.target.id==='movieSpeed'){if(recorded&&playing==='film'){speed=Number(e.target.value);track.playbackRate=speed;return}const last=playing;stop();speed=Number(e.target.value);playing=last;if(last==='lab')slow();else show()}
  if(e.target.closest('#inputPanel'))stop();
 });
 document.addEventListener('submit',stop,true);
