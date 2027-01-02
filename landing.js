@@ -59,6 +59,7 @@ function demo(form,preview=false){
 main.addEventListener('submit',e=>{if(e.target.id==='demoForm'){e.preventDefault();demo(e.target)}});
 main.addEventListener('input',e=>{if(e.target.closest('#demoForm')){clearInterval(animation);e.target.form.nextElementSibling.textContent=t('ফল দেখতে চালাও চাপো।','Press Run to test your input.')}});
 new MutationObserver(()=>{
+ window.showReadingBoard(main.querySelector('#studio'));
  if(main.querySelector(".launch"))return;
  clearInterval(animation);
  const hero=main.querySelector('.overview-hero');
@@ -67,7 +68,7 @@ new MutationObserver(()=>{
  main.querySelector('.overview-stats')?.remove();
  const grid=main.querySelector('.chapter-grid');
  if(grid){
- const studio=main.querySelector('#studio');if(studio)grid.after(studio);
+
  grid.querySelectorAll('.chapter-icon').forEach((s,i)=>s.textContent=fmt(i+1).padStart(2,en()?'0':'০'));
  }
  demo(main.querySelector('#demoForm'),true);

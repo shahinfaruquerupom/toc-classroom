@@ -225,5 +225,12 @@ function markTest(){
  const pass=score>=4&&h[id(idx,8)].ok,old=readStore('tocExam3',{});old[idx]={pass,score,n:testItems[0].n};save('tocExam3',old);
  current.innerHTML='<strong>'+score+'/5 · '+(pass?T('লক্ষ্য পূরণ হয়েছে','Target reached'):T('ভুলগুলো দেখে আবার দাও','Review and retry'))+'</strong><div>'+(pass&&idx<69?btn('lesson:'+(idx+1),T('পরের পাঠ · ','Next lesson · ')+lessons[idx+1].t,'ss-main'):btn('open:1',T('মূল পাঠ আবার দেখি','Review this lesson')))+btn('open:8',T('আবার পরীক্ষা','Retake'))+'</div>'+review
 }
+window.showReadingBoard=section=>{
+ if(!section||section===root)return;
+ root=section;
+ idx=Number(root.dataset.topic);
+ current=root.querySelector('.ss-body');
+ open(0);
+};
 window.classStudio=home=>shell(home?Math.max(0,lessons.findIndex((_,i)=>!done.has(i))):index,home);
 })();
