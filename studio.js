@@ -58,10 +58,11 @@ function stopBoard(){
  revision++;clearTimeout(clock);auto=false;voiceFallback=false;
  if(spoken){spoken.onend=null;spoken.onerror=null;spoken=null;window.speechSynthesis.cancel()}
 }
+const foundations=()=>idx===0&&root?.dataset?.home!=='true'?zeroRows:[];
 function sequence(){
  const e=+lang(),l=lessons[idx],t=tutorLessons[idx],key=e?'en':'bn';
  if(tab===6)return formulaRows(idx);
- if(tab===1)return [...zeroRows,[l.t,t.bn.intro,t.en.intro],...t.bn.method.map((x,j)=>[T('ধাপ ','Step ')+(j+1),x,t.en.method[j]]),[T('উদাহরণ','Example'),l.ex,englishLessons[idx].ex],...l.steps.map((x,j)=>['✎ '+(j+1),x,englishLessons[idx].steps[j]||englishLessons[idx].ex]),[T('মনে রাখো','Remember'),l.tip,englishLessons[idx].tip]];
+ if(tab===1)return [...foundations(),[l.t,t.bn.intro,t.en.intro],...t.bn.method.map((x,j)=>[T('ধাপ ','Step ')+(j+1),x,t.en.method[j]]),[T('উদাহরণ','Example'),l.ex,englishLessons[idx].ex],...l.steps.map((x,j)=>['✎ '+(j+1),x,englishLessons[idx].steps[j]||englishLessons[idx].ex]),[T('মনে রাখো','Remember'),l.tip,englishLessons[idx].tip]];
  if(tab===3)return proofs[sel][1];
  if(sel===-1)return [[l.t,t.bn.intro,t.en.intro],...t.bn.method.map((v,i)=>[T('ধাপ ','Step ')+(i+1),v,t.en.method[i]])];
  const [title,nodes,final,edges,bn,en]=drawings[sel];
@@ -69,10 +70,10 @@ function sequence(){
 }
 const tabs=()=>T([null,'শূন্য থেকে ধাপে ধাপে শিখি','আঁকা শিখি','প্রমাণ ল্যাব','১০টি প্রশ্ন','আমার পথ','সূত্র বুঝি','নিজে DFA আঁকি','দক্ষতা পরীক্ষা'],[null,'Step by Step from Scratch','Draw along','Proof lab','10 problems','My path','Read the formula','Build a DFA','Mastery test']);
 function shell(i,home=false){
- return '<section class="ss panel" id="studio" data-topic="'+i+'"><h2>'+T('নিজে শেখার ক্লাস','Self-study classroom')+'</h2><div class="ss-tabs">'+tabs().map((s,k)=>s?btn('open:'+(k===1?0:k),s):'').join('')+'</div><div class="ss-body">'+(home?path(i):'<p>'+T('“শূন্য থেকে ধাপে ধাপে শিখি” খুললে ভিত্তির ৮টি ধাপের ঠিক নিচেই এই পাঠের ব্যাখ্যা ও উদাহরণ পাবে।','Open “Step by Step from Scratch” to read the lesson and examples directly below the eight foundation steps.')+'</p>')+'</div><details class="pad"><summary>'+T('খসড়া বোর্ডে নিজে লেখো','Open scratch whiteboard')+'</summary></details></section>'
+ return '<section class="ss panel" id="studio" data-topic="'+i+'" data-home="'+home+'"><h2>'+T('নিজে শেখার ক্লাস','Self-study classroom')+'</h2><div class="ss-tabs">'+tabs().map((s,k)=>s?btn('open:'+(k===1?0:k),k===1&&(home||i!==0)?T('ধাপে ধাপে শিখি','Step by Step'):s):'').join('')+'</div><div class="ss-body">'+(home?path(i):'<p>'+T('এই পাঠের ব্যাখ্যা ও উদাহরণ ধাপে ধাপে পড়ো।','Read this lesson and its examples step by step.')+'</p>')+'</div><details class="pad"><summary>'+T('খসড়া বোর্ডে নিজে লেখো','Open scratch whiteboard')+'</summary></details></section>'
 }
 function open(k,arg){
- stopBoard();pos=k===1?zeroRows.length:0;
+ stopBoard();pos=k===1?foundations().length:0;
  if(k===0)k=1;
  tab=k;
  root.querySelectorAll('.ss-tabs button').forEach((b,j)=>b.setAttribute('aria-pressed',String(j+1===k)));
@@ -90,7 +91,7 @@ function open(k,arg){
   board.classList.add('ss-reading');
   current.append(board);
   board.innerHTML=seq.map(([title,bn,en],i)=>
-   (i===0||i===zeroRows.length?'<h3>'+(i===0?T('ভিত্তি','Foundations'):T('মূল পাঠ','Lesson'))+'</h3>':'')+
+   (i===0||i===foundations().length?'<h3>'+(i===0&&foundations().length?T('ভিত্তি','Foundations'):T('মূল পাঠ','Lesson'))+'</h3>':'')+
    '<div class="ss-reading-step"><strong>'+esc(title)+'</strong><p>'+esc(T(bn,en))+'</p></div>'
   ).join('');
  }
