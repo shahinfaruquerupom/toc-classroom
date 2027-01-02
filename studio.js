@@ -70,7 +70,8 @@ function sequence(){
 }
 const tabs=()=>T([null,'শূন্য থেকে ধাপে ধাপে শিখি','আঁকা শিখি','প্রমাণ ল্যাব','১০টি প্রশ্ন','আমার পথ','সূত্র বুঝি','নিজে DFA আঁকি','দক্ষতা পরীক্ষা'],[null,'Step by Step from Scratch','Draw along','Proof lab','10 problems','My path','Read the formula','Build a DFA','Mastery test']);
 function shell(i,home=false){
- return '<section class="ss panel" id="studio" data-topic="'+i+'" data-home="'+home+'"><h2>'+T('নিজে শেখার ক্লাস','Self-study classroom')+'</h2><div class="ss-tabs">'+tabs().map((s,k)=>s?btn('open:'+(k===1?0:k),k===1&&(home||i!==0)?T('ধাপে ধাপে শিখি','Step by Step'):s):'').join('')+'</div><div class="ss-body">'+(home?path(i):'<p>'+T('এই পাঠের ব্যাখ্যা ও উদাহরণ ধাপে ধাপে পড়ো।','Read this lesson and its examples step by step.')+'</p>')+'</div><details class="pad"><summary>'+T('খসড়া বোর্ডে নিজে লেখো','Open scratch whiteboard')+'</summary></details></section>'
+ if(home)return '<div class="desk-note"><button type="button" data-lesson="0">'+T('প্রথম পাঠ · What is Theory of Computation? →','Lesson 1 · What is Theory of Computation? →')+'</button></div>';
+ return '<section class="ss panel" id="studio" data-topic="'+i+'" data-home="'+home+'"><h2>'+T('নিজে শেখার ক্লাস','Self-study classroom')+'</h2><div class="ss-tabs">'+tabs().map((s,k)=>s?btn('open:'+(k===1?0:k),k===1&&i!==0?T('ধাপে ধাপে শিখি','Step by Step'):s):'').join('')+'</div><div class="ss-body">'+('<p>'+T('এই পাঠের ব্যাখ্যা ও উদাহরণ ধাপে ধাপে পড়ো।','Read this lesson and its examples step by step.')+'</p>')+'</div><details class="pad"><summary>'+T('খসড়া বোর্ডে নিজে লেখো','Open scratch whiteboard')+'</summary></details></section>'
 }
 function open(k,arg){
  stopBoard();pos=k===1?foundations().length:0;
@@ -91,7 +92,7 @@ function open(k,arg){
   board.classList.add('ss-reading');
   current.append(board);
   board.innerHTML=seq.map(([title,bn,en],i)=>
-   (i===0||i===foundations().length?'<h3>'+(i===0&&foundations().length?T('ভিত্তি','Foundations'):T('মূল পাঠ','Lesson'))+'</h3>':'')+
+   (foundations().length&&(i===0||i===foundations().length)?'<h3>'+(i===0?T('ভিত্তি','Foundations'):T('মূল পাঠ','Lesson'))+'</h3>':'')+
    '<div class="ss-reading-step"><strong>'+esc(title)+'</strong><p>'+esc(T(bn,en))+'</p></div>'
   ).join('');
  }
@@ -227,7 +228,8 @@ function markTest(){
  current.innerHTML='<strong>'+score+'/5 · '+(pass?T('লক্ষ্য পূরণ হয়েছে','Target reached'):T('ভুলগুলো দেখে আবার দাও','Review and retry'))+'</strong><div>'+(pass&&idx<69?btn('lesson:'+(idx+1),T('পরের পাঠ · ','Next lesson · ')+lessons[idx+1].t,'ss-main'):btn('open:1',T('মূল পাঠ আবার দেখি','Review this lesson')))+btn('open:8',T('আবার পরীক্ষা','Retake'))+'</div>'+review
 }
 window.showReadingBoard=section=>{
- if(!section||section===root)return;
+ if(!section){stopBoard();root=null;return}
+ if(section===root)return;
  root=section;
  idx=Number(root.dataset.topic);
  current=root.querySelector('.ss-body');
