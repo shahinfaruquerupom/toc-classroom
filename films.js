@@ -318,6 +318,7 @@ function playTrack(){
 let which=0,scene=0,clock=0,playing='',speed=1,voice=recorded,spoken=null;
 const el=id=>document.getElementById(id);
 const synth=typeof window!=='undefined'?window.speechSynthesis:null;
+synth?.addEventListener?.('voiceschanged',()=>{if(captionsOnly()&&!playing&&el('filmScreen'))show()});
 function btn(key,label,cls=''){return '<button type="button" data-film="'+key+'" class="'+cls+'">'+esc(label)+'</button>'}
 function labels(){
  if(!el('filmScreen'))return;
@@ -360,8 +361,8 @@ function show(fromAudio=false){
  el('filmCheck').innerHTML='<details><summary>'+esc(t(quiz[0],quiz[1]))+'</summary><p>'+esc(t(quiz[2],quiz[3]))+'</p></details>';
  labels();
  if(captionsOnly()){
- const next=()=>{if(scene===2){stop();position=0}else{scene++;show()}};
- const device=synth&&synth.getVoices().find(v=>v.lang.toLowerCase().startsWith(audioLanguage));
+ const next=()=>{if(scene===lines.length-1){stop();position=0}else{scene++;show()}};
+ const device=synth&&typeof SpeechSynthesisUtterance!=='undefined'&&synth.getVoices().find(v=>v.lang.toLowerCase().startsWith(audioLanguage));
  el('movieVoice').hidden=!device;
  el('voiceNote').textContent=device?t('ডিভাইসের কণ্ঠ · ','Device voice · ')+audioLabel():t('এখানে লেখা ও ছবি আছে। ডিভাইসে ইংরেজি কণ্ঠ পাওয়া যায়নি।','Captions and visuals only. No device voice for this language.');
  if(playing==='film'){
@@ -369,9 +370,10 @@ function show(fromAudio=false){
  const u=spoken=new SpeechSynthesisUtterance(line[2]);
  u.voice=device;u.lang=device.lang;u.rate=.9*speed;
  u.onend=()=>{if(u===spoken){spoken=null;clearTimeout(clock);clock=setTimeout(next,700)}};
- synth.speak(u);
- }
- clock=setTimeout(()=>{if(spoken){spoken.onend=null;spoken=null;synth.cancel()}next()},(voice&&device?16000:6000)/speed);
+ u.onerror=()=>{if(spoken!==u)return;clearTimeout(clock);spoken=null;el('voiceNote').textContent=t('কণ্ঠ চালু হয়নি। ছবি ও লেখা চলবে।','Voice unavailable. Continuing with captions.');clock=setTimeout(next,6000/speed)};
+ clock=setTimeout(()=>{if(spoken===u){u.onerror();synth.cancel()}},Math.max(9000,line[2].length*1250/10)/speed);
+ try{synth.speak(u)}catch{u.onerror()}
+ }else clock=setTimeout(next,6000/speed);
  }
 
  return;
@@ -415,7 +417,7 @@ document.addEventListener('click',e=>{
  }
  if(k==='play'){
  if(last==='film'){if(recorded)el('voiceNote').textContent=t('বিরতি · এখান থেকেই আবার চালাও','Paused · Press play to resume');return;}
- if(scene===films[which].lines.length-1&&(!recorded||!position)){scene=0;position=0}
+ if(scene===films[which].lines.length-1&&(captionsOnly()||!recorded||!position)){scene=0;position=0}
  playing='film';
  }
  if(k==='next')scene++;

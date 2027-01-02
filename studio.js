@@ -36,12 +36,16 @@ function path(i){
  (base!=null&&goal?btn('base:'+base,T('ভিত্তি দেখো · ','Prerequisite · ')+lessons[base].t):'')+'</div>'
 }
 function svg(k,j){
+ if(k===-1)return '<div style="display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin:1rem 0">'+seq.slice(1).map((r,n)=>(n?' → ':'')+'<span style="border:1px solid #7af3db;border-radius:9px;padding:.5rem;max-width:100%;overflow-wrap:anywhere;opacity:'+(n<j?1:.45)+';'+(n===j-1?'background:#7af3db;color:#123451':'')+'">'+esc(r[0])+(n<j-1?'<br><span style="font-size:.88em">'+esc(r[1+Number(lang())])+'</span>':'')+'</span>').join('')+'</div>';
  const [title,nodes,finals,edges]=drawings[k],tree=k===5;
  const at=i=>tree?[[230,31],[95,108],[230,108],[365,108],[230,189]][i]:[52+356*i/(nodes.length-1),119];
  const shapes=[];
  if(!tree&&j)shapes.push('<path d="M4 119 H27" marker-end="url(#ssArrow)"/>');
  edges.slice(0,Math.max(0,j-nodes.length)).forEach(([a,b,label])=>{
  const [x,y]=at(a),[X,Y]=at(b),rev=a>b,dir=rev?-1:1;
+ if(a===1&&b===1&&label.startsWith(')')){
+ shapes.push('<path class="ss-ink" d="M217 137 c-55 80 81 80 26 0" marker-end="url(#ssArrow)"/><text x="230" y="215">'+label+'</text>');return}
+ if(a-b>1&&!tree){shapes.push('<path class="ss-ink" d="M'+x+' 141 Q230 256 '+X+' 142" marker-end="url(#ssArrow)"/><text x="230" y="216">'+label+'</text>');return}
  const d=tree?'M'+x+' '+(y+20)+' L'+X+' '+(Y-20):a===b?'M'+(x-13)+' 101 c-55 -80 81 -80 26 0':'M'+(x+dir*21)+' '+(119-dir*8)+' Q'+(x+X)/2+' '+(119-dir*32)+' '+(X-dir*22)+' '+(119-dir*8);
  shapes.push('<path class="ss-ink" d="'+d+'" '+(tree?'':'marker-end="url(#ssArrow)"')+'/><text x="'+(x+X)/2+'" y="'+(a===b?30:rev?163:90)+'">'+label+'</text>')
  });
@@ -60,6 +64,7 @@ function sequence(){
  if(tab===6)return formulaRows(idx);
  if(tab===1)return [[l.t,t.bn.intro,t.en.intro],...t.bn.method.map((x,j)=>[T('ধাপ ','Step ')+(j+1),x,t.en.method[j]]),[T('উদাহরণ','Example'),l.ex,englishLessons[idx].ex],...l.steps.map((x,j)=>['✎ '+(j+1),x,englishLessons[idx].steps[j]||englishLessons[idx].ex]),[T('মনে রাখো','Remember'),l.tip,englishLessons[idx].tip]];
  if(tab===3)return proofs[sel][1];
+ if(sel===-1)return [[l.t,t.bn.intro,t.en.intro],...t.bn.method.map((v,i)=>[T('ধাপ ','Step ')+(i+1),v,t.en.method[i]])];
  const [title,nodes,final,edges,bn,en]=drawings[sel];
  return [[title,bn,en],...nodes.map((s,i)=>[s,'এবার '+s+' আঁকো। '+(sel===5?'গাছের স্তর ও ক্রম খেয়াল করো।':(i?'':'বাইরে থেকে শুরুর তীর দাও। ')+(final.includes(i)?'গ্রহণযোগ্য, তাই দুটি বৃত্ত।':'একটি বৃত্ত দাও।')),'Draw '+s+'. '+(sel===5?'Keep the order and level of the tree.':(i?'':'Add the start arrow. ')+(final.includes(i)?'Draw two circles for acceptance.':'Use a single circle.'))]),...edges.map(([a,b,s])=>[nodes[a]+' → '+nodes[b]+'   '+s,(sel===5?'শাখা জোড়ো। ':a===b?'নিজের কাছে ফেরে, তাই লুপ। ':'তীরের মাথা গন্তব্যে দাও। '),(sel===5?'Connect the branch. ':a===b?'Draw a loop to the same state. ':'Point the arrow at the destination. ')])]
 }
@@ -70,14 +75,14 @@ function shell(i,home=false){
 function open(k,arg){
  stopBoard();tab=k;pos=0;
  root.querySelectorAll('.ss-tabs button').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===k)));
- sel=arg??(k===2?([6,8,51,52].includes(idx)?1:idx===7?2:idx>=28&&idx<=31||idx>=62&&idx<=65?3:idx>=32&&idx<=36||idx>=68?4:idx>=19&&idx<=27||idx>=58&&idx<=61?5:0):k===3?[26,67].includes(idx)?1:idx===47?5:idx===38?2:idx>=39&&idx<=42?3:idx>=43&&idx<=49?4:0:0);
+ sel=arg??(k===2?(lessonSketch[idx]??-1):k===3?(lessonProof[idx]??0):0);
  if(k===7){drawPractice(current,lang());return}
  if(k===8){startTest();return}
  if(k===4){num=history()[id(idx,sel)]?.num||3+idx%4;problem(sel);return}
  if(k===5){current.innerHTML=path(idx);return}
  seq=sequence();
  const menu=k===2?drawings:k===3?proofs:null;
- current.innerHTML=(menu?'<select aria-label="'+tabs()[k]+'">'+menu.map(([s],i)=>'<option value="'+i+'" '+(i===sel?'selected':'')+'>'+esc(s)+'</option>').join('')+'</select>':'')+
+ current.innerHTML=(menu?'<p>'+ (k===2?T('এই পাঠের ধাপ অথবা তালিকা থেকে আলাদা চিত্র বেছে নাও।','Follow this lesson or choose a separate diagram.'):(lessonProof[idx]===undefined?T('অন্যান্য পাঠের প্রমাণ সংগ্রহ','Proofs from other lessons'):T('প্রমাণ সংগ্রহ','Proof library')))+'</p><select aria-label="'+tabs()[k]+'">'+(k===2?'<option value="-1" '+(sel===-1?'selected':'')+'>'+esc(lessons[idx].t)+' · '+T('ধাপচিত্র','Flow')+'</option>':'')+menu.map(([s],i)=>'<option value="'+i+'" '+(i===sel?'selected':'')+'>'+esc(s)+'</option>').join('')+'</select>':'')+
  '<div class="ss-board"></div><div class="ss-ctrl">'+btn('prev','← '+T('আগে','Back'))+btn('next',T('পরের ধাপ','Next step')+' →','ss-main')+btn('play',T('▶ চালাও','▶ Play'))+btn('voice','▷ English voice')+'<select class="speech-rate" aria-label="English voice speed"><option value=".75">0.75×</option><option selected value=".9">0.9×</option><option value="1">1×</option><option value="1.15">1.15×</option></select>'+btn('reset','↺ '+T('শুরু','Restart'))+'</div><div class="ss-status" role="status"></div>';
  if(menu)current.querySelector('select')?.addEventListener('change',e=>open(k,+e.target.value));
  if(k===2){
@@ -90,7 +95,7 @@ function open(k,arg){
 function frame(){
  const row=seq[pos],board=current.querySelector('.ss-board');
  board.classList.toggle('ss-drawing',tab===2);
- board.innerHTML='<small>'+tabs()[tab]+' · '+(pos+1)+' / '+seq.length+'</small>'+(tab===2?'<progress max="'+(seq.length-1)+'" value="'+pos+'"></progress>'+svg(sel,pos)+(pos?'<div class="ss-cue">'+esc(seq[0][1+Number(lang())])+'</div>':''):'')+
+ board.innerHTML='<small>'+tabs()[tab]+' · '+(pos+1)+' / '+seq.length+'</small>'+(tab===2?'<progress max="'+(seq.length-1)+'" value="'+pos+'"></progress>'+svg(sel,pos)+(pos&&sel!==-1?'<div class="ss-cue">'+esc(seq[0][1+Number(lang())])+'</div>':''):'')+
  seq.slice(tab===2?pos:Math.max(0,pos-2),pos+1).map((r,k,arr)=>'<div class="'+(k===arr.length-1?'ss-line':'ss-before')+'"><strong>'+esc(r[0])+'</strong><p>'+esc(r[1+Number(lang())])+'</p></div>').join('');
  if(tab===3&&pos===seq.length-1)board.insertAdjacentHTML('beforeend','<div class="ss-box" style="color:var(--text)">'+esc(proofChecks[sel][+lang()])+'<div>'+btn('proof:1',T('হ্যাঁ','Yes'))+btn('proof:0',T('না','No'))+'</div><div role="status"></div></div>');
  current.querySelector('[data-ss=prev]').disabled=!pos;
@@ -108,7 +113,7 @@ function run(audio){
   if(pos<seq.length-1){pos++;run(audio&&!voiceFallback)}
   else{auto=false;voiceFallback=false;frame()}
  };
- const duration=tab===2?(pos===0?650:pos<=drawings[sel][1].length?2300:3100):Math.max(3800,seq[pos][1+Number(lang())].length*75);
+ const duration=tab===2&&sel!==-1?(pos===0?650:pos<=drawings[sel][1].length?2300:3100):Math.max(3800,seq[pos][1+Number(lang())].length*75);
  const silent=()=>{if(tab===2&&pos===seq.length-1){auto=false;current.querySelector('[data-ss=play]').textContent=T('▶ আবার চালাও','▶ Replay');current.querySelector('.ss-status').textContent=T('আঁকা শেষ। এবার নিজে চেষ্টা করো।','Drawing complete. Now try it yourself.')}else clock=setTimeout(advance,duration)};
  if(!audio)return silent();
  const fallback=()=>{
